@@ -29,7 +29,26 @@ function renderBoard(){const moves=game.history({verbose:true});const shown=new 
 function tap(s){if(!game||game.game_over()||thinking||game.turn()!=='w'||viewPly!==game.history().length)return;const p=game.get(s);if(selected){const m=game.move({from:selected,to:s,promotion:'q'});if(m){selected=null;viewPly=game.history().length;renderBoard();if(game.game_over()){finish();return}botMove();return}}selected=p&&p.color==='w'?s:null;renderBoard()}
 function botMove(){thinking=true;$('message').textContent=bot.name+' думает…';try{engine=new Worker('./chess/stockfish-worker.js');let started=false;const timeout=setTimeout(()=>{if(thinking){engine?.terminate();engine=null;fallback() }},12000);engine.onmessage=e=>{const m=String(e.data||'');if(m.startsWith('ENGINE_LOAD_ERROR:')){clearTimeout(timeout);engine?.terminate();engine=null;fallback();return}if(m==='uciok'){engine.postMessage('setoption name Skill Level value '+bot.skill);engine.postMessage('setoption name Threads value 1');engine.postMessage('isready')}if(m==='readyok'&&!started){started=true;engine.postMessage('position fen '+game.fen());engine.postMessage('go movetime 650')}if(m.startsWith('bestmove ')){clearTimeout(timeout);const u=m.split(/\s+/)[1];thinking=false;engine?.terminate();engine=null;if(u&&u!=='(none)')game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});viewPly=game.history().length;renderBoard();if(game.game_over())finish();else $('message').textContent='Твой ход.'}};engine.onerror=()=>{clearTimeout(timeout);engine?.terminate();engine=null;fallback()}}catch(e){fallback()}}
 function fallback(){if(!game||game.game_over())return;const ms=game.moves({verbose:true});if(ms.length){const m=ms[Math.floor(Math.random()*ms.length)];game.move({from:m.from,to:m.to,promotion:m.promotion||'q'})}thinking=false;viewPly=game.history().length;renderBoard();if(game.game_over())finish();else $('message').textContent='Твой ход. (Резервный режим бота)'}
-function finish(){if(game.is_checkmate()&&game.turn()==='b'){data.wins++;data.elo+=12;$('message').textContent='Победа! +12 Elo'}else if(game.is_checkmate()){data.losses++;data.elo=Math.max(0,data.elo-10);$('message').textContent='Поражение. −10 Elo'}else if(game.is_draw()){data.draws++;$('message').textContent='Ничья. Рейтинг без изменений'}save();refresh()}
+function finish(){
+ const oldElo=data.elo;
+ const opponentElo=bot?.elo??100;
+ let score;
+ let resultText;
+ if(game.is_checkmate()&&game.turn()==='b'){
+   data.wins++;score=1;resultText='Победа!';
+ }else if(game.is_checkmate()){
+   data.losses++;score=0;resultText='Поражение.';
+ }else if(game.is_draw()){
+   data.draws++;score=0.5;resultText='Ничья.';
+ }else{return}
+ const expected=1/(1+Math.pow(10,(opponentElo-oldElo)/400));
+ const kFactor=24;
+ const change=Math.round(kFactor*(score-expected));
+ data.elo=Math.max(0,oldElo+change);
+ const signed=change>0?'+'+change:String(change);
+ $('message').textContent=resultText+' '+signed+' Elo · соперник '+opponentElo+' Elo';
+ save();refresh();
+}
 function jump(p){if(!game||thinking)return;viewPly=Math.max(0,Math.min(game.history().length,p));selected=null;renderBoard();$('message').textContent=viewPly===game.history().length?'Текущая позиция.':'Просмотр истории: ход '+viewPly+'.'}$('firstMove').onclick=()=>jump(0);$('prevMove').onclick=()=>jump(viewPly-1);$('nextMove').onclick=()=>jump(viewPly+1);$('lastMove').onclick=()=>jump(game?game.history().length:0);$('restart').onclick=()=>startGame([bot.name,bot.elo,bot.skill,'♟']);$('backGame').onclick=()=>{if(engine){engine.terminate();engine=null}thinking=false;show('lobby')};
 renderLevels();renderBots();refresh();if(localStorage.getItem('gymrobChess'))show('lobby');else show('setup');
 })();
