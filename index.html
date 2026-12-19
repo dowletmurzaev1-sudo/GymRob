@@ -120,7 +120,8 @@ if(sc==1){S.w++;S.st++;S.bs=Math.max(S.bs,S.st)}else if(sc==0){S.l++;S.st=0}else
 G.res={w,txt};const c=G.c;c.header('White',G.col=='w'?S.nick:'Bot '+G.elo,'Black',G.col=='b'?S.nick:'Bot '+G.elo,'Result',w=='w'?'1-0':w=='b'?'0-1':'1/2-1/2');
 S.games.unshift({d:Date.now(),elo:G.mode=='bot'?G.elo:null,col:G.col,w,dur:Math.round((Date.now()-G.start)/1000),pgn:c.pgn(),k:G.tc[2],delta,mode:G.mode,after:S.r[G.tc[2]]});S.games=S.games.slice(0,200);save();rb();if(V!='game')draw()}
 function resign(){if(!G.over)finish(G.mode=='bot'?(G.col=='w'?'b':'w'):G.c.turn()=='w'?'b':'w','Сдача')}
-function undo(){if(G.over)return;const n=G.mode=='bot'?(G.c.turn()==G.col?2:1):1;let done=0;for(let i=0;i<n;i++){const m=G.c.undo();if(m){G.redo.push(m);done++}}if(!done)return;G.last=Date.now();sel=null;rb()}\nfunction restart(){if(!G)return;clearInterval(tm);G.c=new Chess();G.redo=[];G.over=false;G.res=null;G.t={w:G.tc[0]*60,b:G.tc[0]*60};G.start=Date.now();G.last=Date.now();sel=null;V='game';draw();tm=setInterval(tick,250);if(G.mode=='bot'&&G.col=='b')setTimeout(bot,300)}
+function undo(){if(G.over)return;const n=G.mode=='bot'?(G.c.turn()==G.col?2:1):1;let done=0;for(let i=0;i<n;i++){const m=G.c.undo();if(m){G.redo.push(m);done++}}if(!done)return;G.last=Date.now();sel=null;rb()}
+function restart(){if(!G)return;clearInterval(tm);G.c=new Chess();G.redo=[];G.over=false;G.res=null;G.t={w:G.tc[0]*60,b:G.tc[0]*60};G.start=Date.now();G.last=Date.now();sel=null;V='game';draw();tm=setInterval(tick,250);if(G.mode=='bot'&&G.col=='b')setTimeout(bot,300)}
 function redo(){if(G.over)return;const n=G.mode=='bot'?2:1;for(let i=0;i<n&&G.redo.length;i++){G.c.move(G.redo.pop())}rb()}
 // ---- Движок: negamax + alpha-beta, итеративное углубление ----
 const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
