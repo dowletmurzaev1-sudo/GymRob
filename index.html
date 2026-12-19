@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>CHETK CHESS</title>
 <meta name="claude:search" content="Минималистичные шахматы CHETK CHESS в стиле Chess.com: выбор уровня при старте (Новичок 100, Средний 300, Продвинутый 600, Элита 800 Elo), игра с ботами, часы, рейтинг Elo, уроки, история партий с перемоткой и PGN. Фигуры можно перетаскивать зажатием.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
 :root{color-scheme:dark;--bg:#302e2b;--card:#262421;--line:#3d3a37;--btn:#3d3a37;--ac:#81b64c;--acd:#4e7837;--tx:#f2f2f2;--mu:#9b9893;--l:#ebecd0;--d:#739552;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#edebe9;--card:#fff;--line:#dcd9d5;--btn:#e6e3df;--tx:#262421;--mu:#6f6b66}}
@@ -9,7 +9,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,'Seg
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
 .logo{font-weight:800;font-size:18px;letter-spacing:1px}.logo i{font-style:normal;color:var(--ac)}
 nav{display:flex;gap:4px}
-button,select,input{font:inherit;color:var(--tx);background:var(--btn);border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+button,select,input{font:inherit;color:var(--tx);background:var(--btn);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;touch-action:manipulation}
 button:hover{filter:brightness(1.12)}button:disabled{opacity:.4;pointer-events:none}
 nav button{background:none;color:var(--mu);font-weight:600}nav button.on{color:var(--tx);background:var(--btn)}
 button.pri{background:var(--ac);color:#fff;font-weight:700;box-shadow:0 4px 0 var(--acd)}button.pri:active{transform:translateY(2px);box-shadow:0 2px 0 var(--acd)}
@@ -17,7 +17,7 @@ button.pri{background:var(--ac);color:#fff;font-weight:700;box-shadow:0 4px 0 va
 main{max-width:980px;margin:0 auto;padding:16px}
 .card{background:var(--card);border-radius:10px;padding:16px;margin-bottom:14px}
 .row{display:flex;gap:16px;flex-wrap:wrap}.row>*{flex:1 1 280px;min-width:0}
-h1,h2{margin:0 0 10px}h2{font-size:17px}.mu{color:var(--mu)}label{display:block;margin:10px 0 4px;color:var(--mu);font-size:13px}select,input{width:100%}
+h1,h2{margin:0 0 10px}h2{font-size:17px}.mu{color:var(--mu)}label{display:block;margin:10px 0 4px;color:var(--mu);font-size:13px}select,input{width:100%;font-size:16px}
 .hero{text-align:center;padding:26px 8px}.hero h1{font-size:28px}.big{font-size:17px;padding:13px 28px}
 .lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .lb{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:18px;background:var(--card);border:2px solid var(--line)}
@@ -96,7 +96,7 @@ function vPlay(){$('#m').innerHTML=head()+`<div class="card"><h2>Новая па
 function go(mode){const elo=+$('#be').value,tc=+$('#tc').value;let col=$('#co').value;cfg={elo,tc,col};if(col=='r')col=Math.random()<.5?'w':'b';
 G={c:new Chess(),col,elo,tc:TC[tc],t:{w:TC[tc][0]*60,b:TC[tc][0]*60},mode,redo:[],over:false,start:Date.now(),last:Date.now(),res:null,fl:false};V='game';sel=null;draw();clearInterval(tm);tm=setInterval(tick,250);if(mode=='bot'&&col=='b')setTimeout(bot,300)}
 function vGame(){const g=G;$('#m').innerHTML=`<div class="row"><div class="bw"><div class="clkrow"><b id="lt"></b><span class="clk" id="ct"></span></div><div class="bwrap"><div id="bd"></div></div><div class="clkrow"><b id="lb"></b><span class="clk" id="cb2"></span></div></div><div><div class="card"><div class="mu">${g.mode=='bot'?'Бот '+g.elo+' Elo':'Локальная игра'} · ${g.tc[1]}</div><div id="st"></div></div>
-<div class="card"><div class="mv" id="mv"></div><div class="btns"><button onclick="undo()">↶ Отмена</button><button onclick="redo()">↷ Повтор</button><button onclick="resign()">Сдаться</button><button onclick="G.fl=!G.fl;rb()">⇅ Перевернуть</button><button onclick="to('lobby')">В лобби</button></div></div></div></div>`;
+<div class="card"><div class="mv" id="mv"></div><div class="btns"><button onclick="undo()">↶ Отменить ход</button><button onclick="redo()">↷ Повторить</button><button onclick="restart()">⟳ Начать сначала</button><button onclick="resign()">Сдаться</button><button onclick="G.fl=!G.fl;rb()">⇅ Перевернуть</button><button onclick="to('lobby')">В лобби</button></div></div></div></div>`;
 bind($('#bd'),clk,(f,t)=>{sel=f;if(!mv(f,t,0,1))rb()},()=>!G.over&&mine());rb()}
 function mine(){return G.mode=='local'||G.c.turn()==G.col}
 function clk(s){const c=G.c,p=c.get(s);if(sel&&sel!=s&&mv(sel,s))return;sel=p&&p.color==c.turn()?s:null;rb()}
@@ -120,7 +120,7 @@ if(sc==1){S.w++;S.st++;S.bs=Math.max(S.bs,S.st)}else if(sc==0){S.l++;S.st=0}else
 G.res={w,txt};const c=G.c;c.header('White',G.col=='w'?S.nick:'Bot '+G.elo,'Black',G.col=='b'?S.nick:'Bot '+G.elo,'Result',w=='w'?'1-0':w=='b'?'0-1':'1/2-1/2');
 S.games.unshift({d:Date.now(),elo:G.mode=='bot'?G.elo:null,col:G.col,w,dur:Math.round((Date.now()-G.start)/1000),pgn:c.pgn(),k:G.tc[2],delta,mode:G.mode,after:S.r[G.tc[2]]});S.games=S.games.slice(0,200);save();rb();if(V!='game')draw()}
 function resign(){if(!G.over)finish(G.mode=='bot'?(G.col=='w'?'b':'w'):G.c.turn()=='w'?'b':'w','Сдача')}
-function undo(){if(G.over)return;const n=G.mode=='bot'?(G.c.turn()==G.col?2:1):1;for(let i=0;i<n;i++){const m=G.c.undo();if(m)G.redo.push(m)}sel=null;rb()}
+function undo(){if(G.over)return;const n=G.mode=='bot'?(G.c.turn()==G.col?2:1):1;let done=0;for(let i=0;i<n;i++){const m=G.c.undo();if(m){G.redo.push(m);done++}}if(!done)return;G.last=Date.now();sel=null;rb()}\nfunction restart(){if(!G)return;clearInterval(tm);G.c=new Chess();G.redo=[];G.over=false;G.res=null;G.t={w:G.tc[0]*60,b:G.tc[0]*60};G.start=Date.now();G.last=Date.now();sel=null;V='game';draw();tm=setInterval(tick,250);if(G.mode=='bot'&&G.col=='b')setTimeout(bot,300)}
 function redo(){if(G.over)return;const n=G.mode=='bot'?2:1;for(let i=0;i<n&&G.redo.length;i++){G.c.move(G.redo.pop())}rb()}
 // ---- Движок: negamax + alpha-beta, итеративное углубление ----
 const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
